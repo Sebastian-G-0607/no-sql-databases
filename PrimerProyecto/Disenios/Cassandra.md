@@ -83,7 +83,7 @@ Se seleccionó pasajero_id porque la consulta requiere obtener el historial filt
 #### CLUSTERING KEY
 
 Se seleccionaron fecha y reserva_id:
-- fecha: Permite aplicar filtros por rango de fechas (mediante operadores >= y <=) y mantiene los registros ordenados cronológicamente de forma descendente (ORDER BY fecha DESC) directamente en disco.
+- fecha: Permite aplicar filtros por rango de fechas y mantiene los registros ordenados cronológicamente de forma descendente directamente en disco.
 - reserva_id: Se incluye para garantizar la unicidad de cada registro dentro de la partición, en caso de que un pasajero tenga más de una reserva en la misma fecha.
 
 ### 3. manifiesto_vuelo
@@ -96,7 +96,7 @@ Se seleccionó vuelo_id debido a que la consulta filtra por un vuelo específico
 
 #### CLUSTERING KEY
 
-Se seleccionó no_asiento para que los registros se almacenen ordenados físicamente por número de asiento de forma ascendente (ORDER BY no_asiento ASC), respondiendo la consulta ya ordenada sin costo adicional en el cliente y garantizando a la vez la unicidad de cada asiento por vuelo.
+Se seleccionó no_asiento para que los registros se almacenen ordenados físicamente por número de asiento de forma ascendente, respondiendo la consulta ya ordenada sin costo adicional en el cliente y garantizando a la vez la unicidad de cada asiento por vuelo.
 
 ### 4. porcentaje_ocupacion
 
@@ -106,12 +106,12 @@ La PK está compuesta por aeropuerto_origen, aeropuerto_destino, periodo, fecha 
 
 Está compuesta de forma compuesta por aeropuerto_origen, aeropuerto_destino y periodo:
 - La ruta (aeropuerto_origen, aeropuerto_destino) permite filtrar de forma directa el trayecto solicitado en la consulta.
-- Se implementó la técnica de bucketing agregando la columna periodo (por ejemplo, mes y año) para evitar particiones muy grandes a lo largo del tiempo en rutas de alta frecuencia, asegurando una distribución balanceada de los datos en el cluster.
+- Se implementó la técnica de bucketing agregando la columna periodo para evitar particiones muy grandes a lo largo del tiempo en rutas de alta frecuencia, asegurando una distribución balanceada de los datos en el cluster.
 
 #### CLUSTERING KEY
 
 Se seleccionaron fecha y vuelo_id:
-- fecha: Permite realizar búsquedas por rangos de fechas (con operadores >= y <=) para la ruta y período consultados, manteniendo los registros ordenados cronológicamente (ORDER BY fecha DESC).
+- fecha: Permite realizar búsquedas por rangos de fechas para la ruta y período consultados, manteniendo los registros ordenados cronológicamente.
 - vuelo_id: Garantiza la unicidad de cada fila dentro de la partición para aquellos casos en donde existan múltiples vuelos en la misma fecha para la misma ruta.
 
 ### 5. top_vuelos
@@ -125,7 +125,7 @@ Se seleccionó periodo para aislar los ingresos generados dentro de una ventana 
 #### CLUSTERING KEY
 
 Se seleccionaron total_ingresos y vuelo_id:
-- total_ingresos: Permite que los vuelos se almacenen ordenados físicamente de mayor a menor ingreso (ORDER BY total_ingresos DESC). Esto hace posible resolver la consulta de "Top N" mediante un simple LIMIT N directamente desde el motor de almacenamiento, sin necesidad de ordenar en memoria ni transferir datos innecesarios al cliente.
+- total_ingresos: Permite que los vuelos se almacenen ordenados físicamente de mayor a menor ingreso. Esto hace posible resolver la consulta de "Top N" mediante un simple LIMIT N directamente desde el motor de almacenamiento, sin necesidad de ordenar en memoria ni transferir datos innecesarios al cliente.
 - vuelo_id: Asegura la unicidad de cada registro dentro de la partición ante empates de ingresos entre vuelos distintos en el mismo período.
 
 ## RELACIÓN CON EL MODELO SQL
