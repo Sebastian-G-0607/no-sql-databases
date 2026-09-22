@@ -373,22 +373,32 @@ def simular_reservas_y_preparar_tablas(
                 
             data_historial_pasajero.append((
                 pasajero.uuid,
-                fecha_reserva,
-                reserva_id,
-                estado_pago,
                 pasajero.nombre,
+                fecha_reserva,
+                vuelo.uuid,
+                vuelo.numero_vuelo,
+                reserva_id,
                 numero_reserva_seq,
-                vuelo.numero_vuelo
+                vuelo.aeropuerto_origen,
+                vuelo.aeropuerto_destino,
+                no_asiento,
+                clase,
+                estado_reserva,
+                estado_pago,
+                monto
             ))
             
             data_manifiesto_vuelo.append((
                 vuelo.uuid,
+                vuelo.numero_vuelo,
                 no_asiento,
                 clase,
-                estado_pago,
-                estado_reserva,
+                pasajero.uuid,
                 pasajero.nombre,
-                pasajero.uuid
+                reserva_id,
+                numero_reserva_seq,
+                estado_reserva,
+                estado_pago
             ))
             
             total_reservas_creadas += 1
@@ -402,6 +412,7 @@ def simular_reservas_y_preparar_tablas(
                     disponibles,
                     ocupados,
                     vuelo.uuid,
+                    vuelo.numero_vuelo,
                     c
                 ))
                 
@@ -413,6 +424,7 @@ def simular_reservas_y_preparar_tablas(
             vuelo.periodo,
             vuelo.fecha_salida.date(),
             vuelo.uuid,
+            vuelo.numero_vuelo,
             pct
         ))
         
@@ -420,6 +432,7 @@ def simular_reservas_y_preparar_tablas(
             vuelo.periodo,
             total_ingresos_vuelo,
             vuelo.uuid,
+            vuelo.numero_vuelo,
             vuelo.fecha_salida.date()
         ))
         
@@ -531,31 +544,34 @@ def ejecutar_seeding():
         UPDATE aerolinea_db.asientos_por_clase 
         SET asientos_disponibles = asientos_disponibles + ?,
             asientos_ocupados = asientos_ocupados + ?
-        WHERE vuelo_id = ? AND clase = ?
+        WHERE vuelo_id = ? AND numero_vuelo = ? AND clase = ?
     """)
     
     stmt_historial = session.prepare("""
         INSERT INTO aerolinea_db.historial_pasajero (
-            pasajero_id, fecha, reserva_id, estado_pago, nombre_pasajero, numero_reserva, numero_vuelo
-        ) VALUES (?, ?, ?, ?, ?, ?, ?)
+            pasajero_id, nombre_pasajero, fecha, vuelo_id, numero_vuelo,
+            reserva_id, numero_reserva, aeropuerto_origen, aeropuerto_destino,
+            no_asiento, clase, estado_reserva, estado_pago, monto
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     """)
     
     stmt_manifiesto = session.prepare("""
         INSERT INTO aerolinea_db.manifiesto_vuelo (
-            vuelo_id, no_asiento, clase, estado_pago, estado_reserva, nombre_pasajero, pasajero_id
-        ) VALUES (?, ?, ?, ?, ?, ?, ?)
+            vuelo_id, numero_vuelo, no_asiento, clase, pasajero_id, nombre_pasajero,
+            reserva_id, numero_reserva, estado_reserva, estado_pago
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     """)
     
     stmt_ocupacion = session.prepare("""
         INSERT INTO aerolinea_db.porcentaje_ocupacion (
-            aeropuerto_origen, aeropuerto_destino, periodo, fecha, vuelo_id, porcentaje_ocupacion
-        ) VALUES (?, ?, ?, ?, ?, ?)
+            aeropuerto_origen, aeropuerto_destino, periodo, fecha, vuelo_id, numero_vuelo, porcentaje_ocupacion
+        ) VALUES (?, ?, ?, ?, ?, ?, ?)
     """)
     
     stmt_top = session.prepare("""
         INSERT INTO aerolinea_db.top_vuelos (
-            periodo, total_ingresos, vuelo_id, fecha
-        ) VALUES (?, ?, ?, ?)
+            periodo, total_ingresos, vuelo_id, numero_vuelo, fecha
+        ) VALUES (?, ?, ?, ?, ?)
     """)
     
     cargar_en_bloques(session, stmt_asientos, data_asientos, "asientos_por_clase", chunk_size=3000, concurrency=50)

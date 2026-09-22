@@ -1,37 +1,48 @@
 -- === CONSULTA 1: DISPONIBILIDAD DE ASIENTOS POR CLASE ===
 SELECT
     vuelo_id,
+    numero_vuelo,
     clase,
     asientos_disponibles,
     asientos_ocupados
 FROM asientos_por_clase
-WHERE vuelo_id = c332d729-3a8b-45bd-a715-f6824a886030;
+WHERE vuelo_id = df8e34dc-9eef-4322-b661-de423af83867;
 
 -- === CONSULTA 2: HISTORIAL CRONOLOGICO DE UN PASAJERO ===
 SELECT
     pasajero_id,
-    fecha,
-    reserva_id,
     nombre_pasajero,
-    numero_reserva,
+    fecha,
+    vuelo_id,
     numero_vuelo,
-    estado_pago
+    reserva_id,
+    numero_reserva,
+    aeropuerto_origen,
+    aeropuerto_destino,
+    no_asiento,
+    clase,
+    estado_reserva,
+    estado_pago,
+    monto
 FROM historial_pasajero
-WHERE pasajero_id = bcf3fee4-2e76-4e8e-9b4e-2aa82bf0d747
-    AND fecha >= '2017-01-01' 
-    AND fecha <= '2024-12-31';
+WHERE pasajero_id = 3f4b6424-a23c-4f43-ae38-0840d8202f3d
+    AND fecha >= '2018-01-01' 
+    AND fecha <= '2025-12-31';
 
 -- === CONSULTA 3: MANIFIESTO DE VUELO ORDENADO Y ENRIQUECIDO ===
 SELECT
     vuelo_id,
+    numero_vuelo,
     no_asiento,
     clase,
     pasajero_id,
     nombre_pasajero,
+    reserva_id,
+    numero_reserva,
     estado_reserva,
     estado_pago
 FROM manifiesto_vuelo
-WHERE vuelo_id = c332d729-3a8b-45bd-a715-f6824a886030;
+WHERE vuelo_id = df8e34dc-9eef-4322-b661-de423af83867;
 
 -- === CONSULTA 4: PORCENTAJE DE OCUPACIÓN POR RUTA Y RANGO DE FECHAS ===
 SELECT
@@ -40,6 +51,7 @@ SELECT
     periodo,
     fecha,
     vuelo_id,
+    numero_vuelo,
     porcentaje_ocupacion
 FROM porcentaje_ocupacion
 WHERE aeropuerto_origen = 'John F. Kennedy International Airport'
@@ -51,6 +63,7 @@ SELECT
     periodo,
     total_ingresos,
     vuelo_id,
+    numero_vuelo,
     fecha
 FROM top_vuelos
 WHERE periodo = '2020-01';
