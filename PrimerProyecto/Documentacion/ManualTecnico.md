@@ -556,7 +556,64 @@ La infraestructura de persistencia se configuró en `Prototipo/docker-compose.ya
 - Red y Almacenamiento: Se utilizó una red puente denominada `cassandra-net` y volúmenes nombrados individuales para persistir la información del directorio `/var/lib/cassandra` de cada contenedor.
 
 ### Configuración del Keyspace
-El keyspace `aerolinea_db` se estableció con la estrategia de replicación `SimpleStrategy` y un factor de replicación igual a 3. Al disponer de tres nodos físicos en un único centro de datos, cada bloque de datos y cada partición se replica íntegramente en todos los nodos del clúster, otorgando tolerancia a fallos ante la caída de un nodo sin pérdida de información.
+El keyspace `aerolinea_db` se estableció con la estrategia de replicación `SimpleStrategy` y un factor de replicación igual a 3. Al disponer de tres nodos en un único centro de datos local, cada bloque de datos y cada partición se replica íntegramente en todos los nodos del clúster, otorgando tolerancia a fallos ante la caída de un nodo sin pérdida de información.
+
+### Selección y Justificación de Estrategia de Replicación
+
+En Apache Cassandra, la estrategia de replicación determina cómo y en qué nodos del clúster se distribuyen las copias de los datos (réplicas). Las dos estrategias principales provistas por el motor son `SimpleStrategy` y `NetworkTopologyStrategy`.
+
+#### Superioridad de `NetworkTopologyStrategy` en Producción y Entornos Empresariales
+
+En arquitecturas distribuidas reales y entornos corporativos de producción, **`NetworkTopologyStrategy` es indudablemente la opción superior, más robusta y recomendada por las mejores prácticas de Apache Cassandra**, debido a las siguientes razones técnicas:
+
+1. **Conciencia de Topología Física (Rack y Datacenter Awareness):**
+   A diferencia de estrategias básicas, `NetworkTopologyStrategy` comprende la infraestructura física subyacente. Puede distribuir réplicas a través de diferentes bastidores (*racks*) dentro de un mismo centro de datos, garantizando que si un rack experimenta un corte eléctrico, falla de switch de red o mantenimiento físico, las réplicas restantes continúen operativas en racks independientes.
+
+2. **Soporte Multi-Datacenter y Alta Disponibilidad Geográfica:**
+   Permite definir factores de replicación independientes por cada centro de datos (por ejemplo, `{'dc-us-east': 3, 'dc-eu-west': 3}`). Esto posibilita arquitecturas activo-activo multirregión y asegura la continuidad de operaciones (*Disaster Recovery*) en caso de una catástrofe que inhabilite un centro de datos regional por completo.
+
+3. **Optimización de Latencia y Consistencia Local:**
+   En conjunto con niveles de consistencia como `LOCAL_QUORUM` o `LOCAL_ONE`, permite que los clientes lean y escriban datos coordinando únicamente contra los nodos de su centro de datos más cercano, evitando penalizaciones de latencia provocadas por enlaces WAN (intercontinentales) y sincronizando las réplicas remotas de manera asíncrona en segundo plano.
+
+4. **Aislamiento de Cargas de Trabajo (*Workload Isolation*):**
+   Facilita dedicar centros de datos específicos a tareas transaccionales OLTP en tiempo real y otros centros de datos a procesamiento analítico pesado (e.g., Apache Spark, batch reporting), sin degradar el rendimiento del servicio principal.
+
+#### Justificación de la Elección de `SimpleStrategy` para este Proyecto
+
+A pesar de las ventajas indiscutibles de `NetworkTopologyStrategy`, para el presente proyecto **se seleccionó justificadamente `SimpleStrategy` con un factor de replicación de 3 (`replication_factor: 3`)**, atendiendo a las características concretas del entorno:
+
+1. **Entorno de Clúster Local y Monomáquina:**
+   El clúster está desplegado en una sola máquina anfitriona utilizando contenedores Docker en una red virtual puente (`cassandra-net`). Todos los nodos residen físicamente en el mismo equipo, compartiendo el mismo centro de datos por defecto (`datacenter1`) y rack (`rack1`). En este contexto, no existen zonas de disponibilidad, racks físicos ni centros de datos remotos que justifiquen el particionamiento topológico de réplicas.
+
+2. **Simplicidad Operativa y Cero Sobrecarga de Configuración:**
+   `SimpleStrategy` está diseñada específicamente para entornos de desarrollo, pruebas y clústeres de un único centro de datos. Requiere únicamente definir un parámetro entero (`replication_factor: 3`), eliminando el riesgo de discrepancias o errores de resolución entre los nombres de los datacenters definidos en el CQL y los reportados por el Snitch (`GossipingPropertyFileSnitch`), facilitando el arranque inmediato y la reproducibilidad del entorno.
+
+3. **Distribución Determinista y Cobertura Completa del Anillo:**
+   `SimpleStrategy` toma el token asignado a la partición por el algoritmo particionador (`Murmur3Partitioner`) para ubicar el primer nodo réplica, y coloca las siguientes réplicas en los nodos adyacentes en sentido horario a lo largo del anillo de tokens (*token ring*). Dado que el clúster consta de exactamente 3 nodos y se configuró un factor de replicación de 3, **el 100% de los datos reside replicado en la totalidad de los nodos del clúster**.
+
+4. **Tolerancia a Fallos Adecuada para Validación Local:**
+   Esta configuración garantiza que cualquier nodo del clúster pueda fallar o ser detenido manualmente (e.g., `docker stop cassandra-node2`) sin interrumpir la disponibilidad de los datos ni comprometer la consistencia en lecturas y escrituras bajo consistencia `ONE` o `QUORUM`, cumpliendo con rigor los requerimientos de resiliencia funcional del proyecto sin añadir complejidad artificial.
+
+5. **Ruta de Migración Transparente hacia Producción:**
+   Si la solución evoluciona hacia una infraestructura de nube pública con múltiples regiones, la transición no requiere reestructurar tablas ni recargar datos; Cassandra permite alternar la estrategia en caliente mediante la sentencia:
+   ```sql
+   ALTER KEYSPACE aerolinea_db WITH replication = {
+       'class': 'NetworkTopologyStrategy',
+       'datacenter1': 3
+   };
+   ```
+   seguida de la ejecución de `nodetool repair` en los nodos correspondientes.
+
+#### Cuadro Comparativo de Estrategias
+
+| Criterio | SimpleStrategy | NetworkTopologyStrategy |
+| :--- | :--- | :--- |
+| **Entorno Recomendado** | Desarrollo local, entornos de prueba y clústeres de un único centro de datos. | Producción empresarial y entornos multi-datacenter / multirregión. |
+| **Conocimiento de Topología** | No tiene noción de racks ni centros de datos (asume un solo datacenter homogéneo). | Totalmente consciente de datacenters y racks (*Rack/DC Aware*). |
+| **Configuración** | Sencilla; únicamente requiere `replication_factor: <entero>`. | Requiere especificar réplicas por nombre de cada datacenter (e.g., `{'DC1': 3, 'DC2': 2}`). |
+| **Distribución de Réplicas** | Sucesiva en sentido horario a través del anillo de tokens (*token ring*). | Distribuida entre racks diferentes dentro del datacenter para evitar puntos únicos de falla. |
+| **Aislamiento de Cargas / DR** | No soportado directamente. | Soporta replicación geográfica para recuperación ante desastres y aislamiento analítico/OLTP. |
+| **Aplicación en este Proyecto** | **Seleccionada:** Ideal para clúster Docker de 3 nodos locales sobre una misma máquina. | Descartada por complejidad innecesaria para un clúster local sin múltiples datacenters físicos. |
 
 ### Proceso de Diseño de las Estructuras NoSQL
 A diferencia de un diseño puramente relacional donde se normalizan las entidades para mitigar la redundancia, en Cassandra el diseño se fundamentó en los requerimientos específicos de acceso:
