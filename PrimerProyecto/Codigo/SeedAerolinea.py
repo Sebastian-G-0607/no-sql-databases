@@ -371,6 +371,10 @@ def simular_reservas_y_preparar_tablas(
             if estado_pago == EstadoPago.PAGADO:
                 total_ingresos_vuelo += monto
                 
+            fecha_limite = fecha_reserva + datetime.timedelta(days=10)
+            segundos_ttl = int((fecha_limite - datetime.date.today()).total_seconds())
+            ttl_fila = segundos_ttl if segundos_ttl > 0 else 864000
+
             data_historial_pasajero.append((
                 pasajero.uuid,
                 pasajero.nombre,
@@ -385,7 +389,8 @@ def simular_reservas_y_preparar_tablas(
                 clase,
                 estado_reserva,
                 estado_pago,
-                monto
+                monto,
+                ttl_fila
             ))
             
             data_manifiesto_vuelo.append((
@@ -553,6 +558,7 @@ def ejecutar_seeding():
             reserva_id, numero_reserva, aeropuerto_origen, aeropuerto_destino,
             no_asiento, clase, estado_reserva, estado_pago, monto
         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        USING TTL ?
     """)
     
     stmt_manifiesto = session.prepare("""

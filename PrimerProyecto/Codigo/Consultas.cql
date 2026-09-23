@@ -22,10 +22,11 @@ SELECT
     no_asiento,
     clase,
     estado_reserva,
+    TTL(estado_reserva),
     estado_pago,
     monto
 FROM historial_pasajero
-WHERE pasajero_id = 3f4b6424-a23c-4f43-ae38-0840d8202f3d
+WHERE pasajero_id = 2e7c69cb-f58a-41d5-b8db-0417903197ff
     AND fecha >= '2018-01-01' 
     AND fecha <= '2025-12-31';
 
