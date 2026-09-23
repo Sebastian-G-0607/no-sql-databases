@@ -2,7 +2,7 @@ DROP KEYSPACE IF EXISTS aerolinea_db;
 
 CREATE KEYSPACE IF NOT EXISTS aerolinea_db
 WITH replication = {
-    'class': 'NetworkTopologyStrategy',
+    'class': 'SimpleStrategy',
     'replication_factor': 3
 };
 USE aerolinea_db;
