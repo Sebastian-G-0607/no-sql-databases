@@ -6,7 +6,7 @@ SELECT
     asientos_disponibles,
     asientos_ocupados
 FROM asientos_por_clase
-WHERE vuelo_id = df8e34dc-9eef-4322-b661-de423af83867;
+WHERE vuelo_id = 112f8271-8801-420b-b1c6-6be32fb3c206;
 
 -- === CONSULTA 2: HISTORIAL CRONOLOGICO DE UN PASAJERO ===
 SELECT
@@ -43,7 +43,7 @@ SELECT
     estado_reserva,
     estado_pago
 FROM manifiesto_vuelo
-WHERE vuelo_id = df8e34dc-9eef-4322-b661-de423af83867;
+WHERE vuelo_id = 112f8271-8801-420b-b1c6-6be32fb3c206;
 
 -- === CONSULTA 4: PORCENTAJE DE OCUPACIÓN POR RUTA Y RANGO DE FECHAS ===
 SELECT
