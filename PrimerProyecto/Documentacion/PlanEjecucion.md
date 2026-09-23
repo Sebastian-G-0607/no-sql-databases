@@ -438,13 +438,6 @@ A continuación se resume el comportamiento de los planes de ejecución observad
 | **Latencia Total ($\mu\text{s}$)**| **$1,108\ \mu\text{s}$** | **$1,953\ \mu\text{s}$** | **$1,367\ \mu\text{s}$** | **$1,606\ \mu\text{s}$** | **$1,060\ \mu\text{s}$** | **$1,097\ \mu\text{s}$** |
 | **Latencia Total (ms)** | **$1.11\text{ ms}$** | **$1.95\text{ ms}$** | **$1.37\text{ ms}$** | **$1.61\text{ ms}$** | **$1.06\text{ ms}$** | **$1.10\text{ ms}$** |
 
-```mermaid
-xychart-beta
-    title "Latencia Total de Ejecución por Consulta (milisegundos)"
-    x-axis ["Q1: Asientos", "Q2: Historial", "Q3: Manifiesto P1", "Q3: Manifiesto P2", "Q4: Ocupación", "Q5: Top Vuelos"]
-    y-axis "Latencia (ms)" 0.0 --> 2.5
-    bar [1.11, 1.95, 1.37, 1.61, 1.06, 1.10]
-```
 
 ---
 
