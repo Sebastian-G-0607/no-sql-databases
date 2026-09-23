@@ -66,4 +66,5 @@ SELECT
     numero_vuelo,
     fecha
 FROM top_vuelos
-WHERE periodo = '2020-01';
+WHERE periodo = '2020-01'
+LIMIT 10;
