@@ -5,7 +5,7 @@
 flowchart LR
     %% Definición de Nodos
     Usuario(["Usuario<br>{nombre, email, edad, pais}"])
-    Restaurante(["Restaurante<br>{nombre, anio_apertura, rango_precios, descripcion}"])
+    Restaurante(["Restaurante<br>{nombre, anio_apertura, precio_minimo, precio_maximo, descripcion}"])
     TipoCocina(["TipoCocina<br>{nombre_tipo, descripcion}"])
     Chef(["Chef<br>{nombre, fecha_nacimiento, nacionalidad}"])
     Platillo(["Platillo<br>{nombre, precio, descripcion}"])
