@@ -70,7 +70,7 @@ En la pantalla de autenticación, seleccione el protocolo Bolt con la dirección
 
 ## 4. Carga y Poblado de Datos
 
-El sistema dispone de dos mecanismos complementarios para poblar la base de datos con la información requerida: una metodología automatizada a través del script en Python [cargar_datos.py](file:///home/sebastian_g/Documents/SEGUNDO_SEMESTRE_2026/Bases2/Lab/Proyectos/Proyectos/BD2_2S26_Proyectos_202300694/SegundoProyecto/Src/cargar_datos.py) y una alternativa basada en exportación a archivos planos con posterior importación mediante comandos LOAD CSV.
+El sistema dispone de dos mecanismos complementarios para poblar la base de datos con la información requerida: una metodología automatizada a través del script en Python y una alternativa basada en exportación a archivos planos con posterior importación mediante comandos LOAD CSV.
 
 ### 4.1 Preparación del Entorno de Python
 
@@ -82,7 +82,7 @@ pip install neo4j
 
 ### 4.2 Creación de Restricciones e Índices
 
-Antes de ingresar cualquier registro, es fundamental aplicar las restricciones de unicidad para evitar duplicados en correos, nombres de restaurantes o platillos. Puede ejecutar las siguientes instrucciones desde Neo4j Browser o mediante el archivo [CreateConstraints.cypher](file:///home/sebastian_g/Documents/SEGUNDO_SEMESTRE_2026/Bases2/Lab/Proyectos/Proyectos/BD2_2S26_Proyectos_202300694/SegundoProyecto/Src/CreateConstraints.cypher):
+Antes de ingresar cualquier registro, es fundamental aplicar las restricciones de unicidad para evitar duplicados en correos, nombres de restaurantes o platillos. Puede ejecutar las siguientes instrucciones desde Neo4j Browser:
 
 ```cypher
 CREATE CONSTRAINT unique_user_email IF NOT EXISTS
@@ -106,7 +106,7 @@ FOR (t:TipoCocina) ON (t.nombre_tipo);
 
 ### 4.3 Carga Masiva Automatizada
 
-El script [cargar_datos.py](file:///home/sebastian_g/Documents/SEGUNDO_SEMESTRE_2026/Bases2/Lab/Proyectos/Proyectos/BD2_2S26_Proyectos_202300694/SegundoProyecto/Src/cargar_datos.py) genera de manera coherente más de 500 usuarios, 200 restaurantes, 100 chefs, 60 platillos, 18 estilos de cocina y miles de relaciones de amistad, visitas y calificaciones.
+El script genera de manera coherente más de 500 usuarios, 200 restaurantes, 100 chefs, 60 platillos, 18 estilos de cocina y miles de relaciones de amistad, visitas y calificaciones.
 
 Para ejecutar la carga completa limpiando cualquier información previa, ejecute en su terminal:
 
@@ -162,7 +162,7 @@ Los resultados deben reflejar al menos 520 usuarios, 210 restaurantes, 110 chefs
 
 ## 5. Ejecución de Consultas y Ejemplos Prácticos
 
-Todas las consultas del sistema se encuentran organizadas en el archivo [Queries.cypher](file:///home/sebastian_g/Documents/SEGUNDO_SEMESTRE_2026/Bases2/Lab/Proyectos/Proyectos/BD2_2S26_Proyectos_202300694/SegundoProyecto/Src/Queries.cypher). A continuación se describe cómo ejecutar cada una de ellas y qué información retornan.
+Todas las consultas del sistema se encuentran organizadas en el archivo. A continuación se describe cómo ejecutar cada una de ellas y qué información retornan.
 
 ### 5.1 Consulta 1: Recomendación Social de Restaurantes
 
@@ -189,11 +189,15 @@ LIMIT 10;
 
 | Restaurante | CalificacionesDeAmigos | PromedioCalificacion |
 | :--- | :---: | :---: |
-| Trattoria San Angel Gourmet | 18 | 5.0 |
-| Trattoria Chapultepec Tradicional | 18 | 5.0 |
-| Trattoria Guadalajara Central | 18 | 5.0 |
-| Trattoria Tokio Real | 18 | 5.0 |
-| Trattoria Kioto Artesanal | 18 | 5.0 |
+| Trattoria Roma del Valle | 19 | 4.99 |
+| Trattoria Roma Mediterraneo | 19 | 4.99 |
+| Trattoria Roma del Sol | 18 | 5.0 |
+| Trattoria Roma de la Plaza | 18 | 5.0 |
+| Trattoria Roma del Bosque | 18 | 5.0 |
+
+#### Valor para el Usuario y Negocio
+- **Para el Comensal**: Permite descubrir opciones gastronómicas respaldadas directamente por la experiencia positiva de su círculo de confianza (amigos directos e indirectos), reduciendo la incertidumbre y evitando depender de reseñas anónimas que frecuentemente están sesgadas o patrocinadas.
+- **Para la Plataforma**: Genera recomendaciones con una tasa de conversión y retención sustancialmente superior, ya que los usuarios tienen mayor propensión a acudir y consumir en lugares recomendados por personas conocidas.
 
 ---
 
@@ -221,11 +225,15 @@ RETURN DISTINCT c.nombre AS Chef;
 
 | Chef |
 | :--- |
-| Alejandro Martinez Gomez |
-| Sofia Rodriguez Diaz |
-| Carlos Gonzalez Reyes |
-| Valentina Hernandez Morales |
-| Mateo Lopez Ortiz |
+| Sofia Martinez Flores |
+| Carlos Rodriguez Diaz |
+| Valentina Rodriguez Ortiz |
+| Isabella Gonzalez Silva |
+| Lucas Hernandez Herrera |
+
+#### Valor para el Usuario y Negocio
+- **Para el Comensal**: Ofrece una guía de autor para entusiastas de la buena cocina (foodies) que buscan seguir a profesionales culinarios consolidados, permitiéndoles disfrutar de sus especialidades en diferentes establecimientos de la ciudad.
+- **Para la Plataforma y Restaurantes**: Ayuda a identificar el talento humano más cotizado de la escena culinaria, facilitando la creación de rutas gastronómicas temáticas, eventos especiales de degustación y alianzas comerciales con restaurantes que exhiben estas creaciones de autor.
 
 ---
 
@@ -273,10 +281,15 @@ ORDER BY tasaResto DESC;
 
 | Restaurante | PorcentajeReserva | PorcentajeGlobalReserva | CalificacionPromedio | CalificacionGlobal |
 | :--- | :---: | :---: | :---: | :---: |
-| Ristorante Roma Real | 93.33 | 34.82 | 2.50 | 3.86 |
-| Ristorante Napoli Artesanal | 93.33 | 34.82 | 2.50 | 3.86 |
-| Ristorante San Angel del Valle | 93.33 | 34.82 | 2.50 | 3.86 |
-| Ristorante Chapultepec del Bosque | 93.33 | 34.82 | 2.50 | 3.86 |
+| Trattoria Tokio Artesanal | 100.0 | 36.03 | 3.0 | 3.97 |
+| Trattoria Tokio de la Plaza | 100.0 | 36.03 | 3.0 | 3.97 |
+| Trattoria Guadalajara de la Plaza | 100.0 | 36.03 | 3.0 | 3.97 |
+| Trattoria Guadalajara Artesanal | 100.0 | 36.03 | 3.0 | 3.97 |
+| Trattoria Chapultepec Artesanal | 100.0 | 36.03 | 3.0 | 3.97 |
+
+#### Valor para el Usuario y Negocio
+- **Para el Comensal**: Protege al usuario al evidenciar establecimientos que tienen un gran volumen de reservas pero cuyas valoraciones reales son bajas. Esto evita que el usuario reserve llevado únicamente por la popularidad o la apariencia externa del local, ahorrándole malas experiencias de servicio o comida.
+- **Para los Propietarios y Administradores**: Funciona como una alarma operativa temprana. Un local con 100% de reservas pero 3.0 de calificación promedio tiene demanda cautiva pero fallas en cocina o atención. Detectar esto permite auditar y capacitar al personal antes de que el boca a boca negativo deteriore la reputación del restaurante.
 
 ---
 
@@ -291,18 +304,19 @@ Ejecute la siguiente consulta en Neo4j Browser:
 ```cypher
 MATCH (r:Restaurante)<-[v:VISITO]-()
 WITH r,
-     avg(v.consumo) AS consumo_promedio_real,
-     (r.precio_minimo + r.precio_maximo) / 2.0 AS consumo_esperado
+    avg(v.consumo) AS consumo_promedio_real,
+    (r.precio_minimo + r.precio_maximo) / 2.0 AS consumo_esperado
 WITH r,
-     consumo_promedio_real,
-     consumo_esperado,
-     abs(consumo_promedio_real - consumo_esperado) AS diferencia
+    consumo_promedio_real,
+    consumo_esperado,
+    consumo_promedio_real - consumo_esperado AS diferencia
+WHERE diferencia > 0
 RETURN r.nombre AS Restaurante,
-       r.precio_minimo AS PrecioMinimoDeclarado,
-       r.precio_maximo AS PrecioMaximoDeclarado,
-       round(consumo_esperado, 2) AS ConsumoEsperado,
-       round(consumo_promedio_real, 2) AS ConsumoPromedioReal,
-       round(diferencia, 2) AS Diferencia
+    r.precio_minimo AS PrecioMinimoDeclarado,
+    r.precio_maximo AS PrecioMaximoDeclarado,
+    round(consumo_esperado, 2) AS ConsumoEsperado,
+    round(consumo_promedio_real, 2) AS ConsumoPromedioReal,
+    round(diferencia, 2) AS Diferencia
 ORDER BY diferencia DESC;
 ```
 
@@ -310,9 +324,15 @@ ORDER BY diferencia DESC;
 
 | Restaurante | PrecioMinimoDeclarado | PrecioMaximoDeclarado | ConsumoEsperado | ConsumoPromedioReal | Diferencia |
 | :--- | :---: | :---: | :---: | :---: | :---: |
-| Trattoria San Angel Gourmet | 320.0 | 650.0 | 485.0 | 545.20 | 60.20 |
-| Bistro Chapultepec Central | 160.0 | 320.0 | 240.0 | 185.40 | 54.60 |
-| Osteria del Sol Imperial | 75.0 | 160.0 | 117.5 | 168.30 | 50.80 |
+| Trattoria Bella Italia de la Plaza | 35.0 | 75.0 | 55.0 | 269.02 | 214.02 |
+| Trattoria Bella Italia Artesanal | 35.0 | 75.0 | 55.0 | 241.24 | 186.24 |
+| Trattoria Bella Italia Gourmet | 35.0 | 75.0 | 55.0 | 188.75 | 133.75 |
+| Trattoria Bella Italia Mediterraneo | 75.0 | 160.0 | 117.5 | 250.88 | 133.38 |
+| Trattoria Bella Italia del Valle | 75.0 | 160.0 | 117.5 | 248.50 | 131.00 |
+
+#### Valor para el Usuario y Negocio
+- **Para el Comensal**: Brinda transparencia financiera real. Permite al cliente saber de antemano cuánto gastará en promedio en un restaurante, evitando la sorpresa de acudir a un local anunciado con precios desde 35.0 cuando el consumo efectivo promedio asciende a más de 240.0.
+- **Para la Plataforma**: Mejora la credibilidad y confianza en las fichas de los restaurantes, permitiendo sugerir a los restaurantes actualizar sus rangos oficiales para que los comensales acudan con expectativas de presupuesto alineadas a la realidad.
 
 ---
 
@@ -357,9 +377,15 @@ RETURN u.nombre AS Usuario,
 
 | Usuario | Email | TipoCocinaFavorito | TipoCocinaMasVisitado | VisitasRealizadas |
 | :--- | :--- | :--- | :--- | :---: |
-| Sara Martinez Salazar | user.41.sara.salazar@portal.com | Japonesa | Italiana | 5 |
-| Esteban Rodriguez Guzman | user.42.esteban.guzman@portal.com | Japonesa | Italiana | 5 |
-| Raquel Gonzalez Paredes | user.43.raquel.paredes@portal.com | Japonesa | Italiana | 5 |
+| Victor Martinez | victor@gmail.com | Italiana | Mariscos | 1 |
+| Sara Rodriguez | user.41.sara.rodriguez@portal.com | Japonesa | Italiana | 5 |
+| Esteban Lopez | user.42.esteban.lopez@portal.com | Japonesa | Italiana | 5 |
+| Raquel Sanchez | user.43.raquel.sanchez@portal.com | Japonesa | Espanola | 5 |
+| Pablo Flores | user.44.pablo.flores@portal.com | Japonesa | Italiana | 5 |
+
+#### Valor para el Usuario y Negocio
+- **Para el Comensal**: Garantiza recomendaciones dinámicas e inteligentes que se adaptan a su estilo de vida real. Aunque un usuario declare que le fascina la cocina japonesa, si en su día a día almuerza en trattorias italianas o marisquerías por conveniencia o rapidez, la aplicación no lo saturará con opciones irrelevantes para su rutina.
+- **Para la Plataforma y Mercadeo**: Permite segmentar promociones personalizadas según el momento de consumo: ofertas de cocina italiana para sus comidas habituales de lunes a viernes y sugerencias exclusivas de comida japonesa para ocasiones especiales de fin de semana.
 
 ---
 
@@ -380,9 +406,21 @@ RETURN coalesce([n IN nodes(p) | n.nombre], ['SIN RUTA']) AS ruta,
 
 #### Ejemplo de Resultado Obtenido
 
+Para los parámetros predeterminados de la consulta (`pedro@gmail.com` y `maria@gmail.com`):
+
 | ruta | saltos |
 | :--- | :---: |
-| `["Pedro Lopez", "Claudia Martinez Salazar", "Marco Rodriguez Guzman", "Maria Hernandez"]` | 3 |
+| `["Pedro Lopez", "Maria Hernandez"]` | 1 |
+
+*Ruta ilustrativa a 3 saltos entre usuarios distantes (`victor@gmail.com` y `user.15.valeria.hernandez@portal.com`):*
+
+| ruta | saltos |
+| :--- | :---: |
+| `["Victor Martinez", "Isabella Ortiz", "Gabriel Martinez", "Valeria Hernandez"]` | 3 |
+
+#### Valor para el Usuario y Negocio
+- **Para el Comensal**: Permite descubrir conexiones en común con otros usuarios de la comunidad, facilitando la coordinación de salidas grupales con amigos de amigos y permitiendo solicitar referencias directas a conocidos antes de visitar un establecimiento.
+- **Para la Plataforma**: Habilita funciones sociales avanzadas como invitaciones a cenas grupales, sistemas de recompensas por recomendaciones boca a boca y dinamización de comunidades gastronómicas locales.
 
 ---
 
@@ -407,31 +445,47 @@ LIMIT 10;
 
 | Restaurante | cantidad_chefs | cantidad_platillos |
 | :--- | :---: | :---: |
-| Trattoria Bella Italia Gourmet | 4 | 18 |
-| Trattoria Roma Tradicional | 4 | 18 |
-| Trattoria Napoli Central | 4 | 18 |
-| Trattoria San Angel Real | 4 | 18 |
+| Trattoria Bella Italia del Bosque | 5 | 30 |
+| Trattoria Bella Italia de la Plaza | 5 | 30 |
+| Trattoria Bella Italia Artesanal | 5 | 30 |
+| Trattoria Bella Italia Central | 5 | 24 |
+| Trattoria Bella Italia Gourmet | 5 | 18 |
+| Trattoria Bella Italia del Valle | 4 | 30 |
+| Trattoria Bella Italia Mediterraneo | 4 | 30 |
+| Trattoria Bella Italia del Sol | 4 | 30 |
+| Trattoria Bella Italia Real | 4 | 27 |
+| Trattoria Bella Italia Tradicional | 4 | 21 |
+
+#### Valor para el Usuario y Negocio
+- **Para el Comensal**: Identifica los centros neurálgicos de mayor variedad y respaldo profesional de la ciudad, siendo opciones seguras para ocasiones que requieren complacer gustos heterogéneos (reuniones familiares, eventos corporativos o comensales con restricciones dietarias).
+- **Para la Plataforma**: Señala a los aliados comerciales de mayor solidez operativa y menor riesgo, ideales para promociones de alto impacto, festivales gastronómicos y activaciones comerciales exclusivas.
 
 ---
 
-## 6. Interpretación de Resultados de Negocio
+## 6. Interpretación de Resultados de Negocio y Valor para el Usuario
 
-El análisis de grafos permite extraer conclusiones estratégicas que no son evidentes mediante reportes tradicionales. A continuación se detalla cómo interpretar los hallazgos derivados de las consultas implementadas.
+El análisis de grafos permite extraer conclusiones estratégicas que no son evidentes mediante reportes tradicionales. A continuación se detalla cómo interpretar los hallazgos derivados de las consultas implementadas desde la perspectiva del valor para el usuario y el impacto comercial.
 
-### 6.1 Recomendaciones Basadas en Afinidad Social
+### 6.1 Recomendaciones Basadas en Afinidad Social (Consulta 1)
 En los sistemas de recomendación convencionales, las sugerencias suelen basarse únicamente en similitudes matemáticas de perfiles generales. El enfoque de grafos incorpora la variable de confianza social: un usuario muestra mayor predisposición a acudir a un local si varias personas de su círculo cercano coinciden en calificarlo con la máxima puntuación. La métrica de calificaciones de amigos funciona como un indicador de consenso comunitario, permitiendo priorizar aquellos locales donde convergen múltiples conexiones de confianza antes de considerar locales con valoraciones anónimas aisladas.
 
-### 6.2 Detección de Referentes Culinarios Móviles
-La identificación de chefs con presencia en múltiples restaurantes revela qué profesionales poseen un estilo culinario cotizado y replicable en el mercado. Un chef cuyos platillos son adoptados por tres o más locales exitosos demuestra tener una marca personal consolidada. Para los operadores de la plataforma, estos profesionales representan activos estratégicos para eventos especiales, promociones exclusivas o alianzas comerciales de alto impacto.
+### 6.2 Detección de Referentes Culinarios Móviles (Consulta 2)
+La identificación de chefs con presencia en múltiples restaurantes revela qué profesionales poseen un estilo culinario cotizado y replicable en el mercado. Un chef cuyos platillos son adoptados por tres o más locales exitosos demuestra tener una marca personal consolidada. Para los amantes de la gastronomía, esto funciona como un mapa de autor para seguir a sus creadores favoritos; para los operadores de la plataforma, estos profesionales representan activos estratégicos para eventos especiales, promociones exclusivas o alianzas comerciales de alto impacto.
 
-### 6.3 Oportunidad Comercial en Locales Infravalorados
-El reporte de restaurantes infravalorados expone una situación común pero crítica en la industria gastronómica: establecimientos con una excelente captación comercial que logran un alto volumen de reservaciones previas pero dejan insatisfechos a los clientes al momento del servicio, reflejado en calificaciones bajas. Esto señala que el restaurante posee buena ubicación, mercadeo atractivo o alta demanda, pero sufre de fallas en los tiempos de espera, atención del personal o consistencia de la comida. Detectar este patrón a tiempo permite a los administradores intervenir con auditorías de calidad antes de que el negocio pierda su clientela.
+### 6.3 Oportunidad Comercial en Locales Infravalorados (Consulta 3)
+El reporte de restaurantes infravalorados expone una situación común pero crítica en la industria gastronómica: establecimientos con una excelente captación comercial que logran un alto volumen de reservaciones previas (100% en los casos detectados) pero dejan insatisfechos a los clientes al momento del servicio, reflejado en calificaciones por debajo del promedio. Para el comensal, previene malas experiencias advertidas a tiempo; para los dueños de los negocios, constituye una alarma temprana para corregir deficiencias en tiempos de espera o calidad de cocina antes de perder a su clientela habitual.
 
-### 6.4 Análisis de Preferencias Reales frente a Declaradas
-El contraste entre el tipo de cocina preferido de un usuario y sus visitas reales evidencia la diferencia habitual entre aspiración y hábito de consumo. Un comensal puede registrar un alto interés por la gastronomía japonesa de autor debido a su prestigio o interés personal, pero sus hábitos diarios de almuerzo laboral o cercanía geográfica lo conducen recurrentemente a trattorias italianas. Reconocer esta discrepancia evita enviar publicidad repetitiva que el usuario ignora y permite diseñar promociones dinámicas según la ocasión y el momento del día.
+### 6.4 Transparencia Financiera en Expectativas de Consumo (Consulta 4)
+El contraste entre el rango tarifario declarado y el consumo real promedio protege el bolsillo del comensal. Saber que un restaurante publicita tarifas base desde 35.0 pero donde el ticket promedio real alcanza 269.02 evita sorpresas desagradables al pedir la cuenta. Para la plataforma, esta auditoría promueve la honestidad en la información presentada, incentivando a los restaurantes a publicar rangos realistas que construyan relaciones comerciales de confianza a largo plazo.
 
-### 6.5 Conectividad Social y Campañas de Difusión
-El cálculo de grados de separación y rutas mínimas fundamenta el principio de los seis grados de separación dentro de la comunidad de comensales. Identificar que dos usuarios están distanciados por solo dos o tres conexiones intermedias permite implementar campañas de difusión boca a boca, programas de beneficios por recomendación de amigos y sistemas de reservas grupales que fortalecen la retención de usuarios en la plataforma.
+### 6.5 Análisis de Preferencias Reales frente a Declaradas (Consulta 5)
+El contraste entre el tipo de cocina preferido de un usuario y sus visitas reales evidencia la diferencia habitual entre aspiración y hábito de consumo. Un comensal puede registrar un alto interés por la gastronomía japonesa debido a su prestigio o gusto personal, pero sus hábitos diarios de almuerzo laboral lo conducen recurrentemente a trattorias italianas o marisquerías. Reconocer esta discrepancia evita enviar publicidad repetitiva que el usuario ignora y permite diseñar promociones dinámicas según la ocasión: opciones prácticas para el mediodía y experiencias exclusivas para el fin de semana.
+
+### 6.6 Conectividad Social y Rutas de Contacto (Consulta 6 - Análisis de Redes)
+El cálculo de grados de separación y rutas mínimas fundamenta el principio de los mundos pequeños dentro de la comunidad de comensales. Identificar que dos usuarios están distanciados por una conexión directa o por dos o tres contactos intermediarios facilita la creación de grupos de cena, programas de beneficios por recomendación boca a boca y sistemas de reservas compartidas, fortaleciendo el sentido de pertenencia y la fidelidad del usuario con la plataforma.
+
+### 6.7 Identificación y Valor Estratégico de Restaurantes Altamente Conectados (Consulta 7 - Análisis de Redes)
+Los restaurantes que concentran una alta densidad de chefs (hasta 5 profesionales) y una extensa oferta de platillos (hasta 30 especialidades) actúan como núcleos o centros neurálgicos dentro del sistema gastronómico. Para el usuario indeciso o grupos con gustos diversos, representan destinos de alta versatilidad y bajo riesgo de insatisfacción. Para la gestión de la plataforma, constituyen los socios comerciales más sólidos para canalizar recomendaciones masivas, activaciones de marca y festivales gastronómicos.
 
 ---
 
@@ -487,7 +541,7 @@ Durante la carga de datos se presenta un fallo de tipo `ConstraintValidationFail
 Se intentó insertar información mediante la cláusula `CREATE` en lugar de `MERGE` mientras existían registros duplicados en el lote de datos.
 
 #### Solución
-Asegúrese de que sus sentencias utilicen `MERGE` en lugar de `CREATE` para garantizar la idempotencia de la operación. Si desea reiniciar la base de datos a un estado limpio antes de recargar los registros, ejecute el script [cargar_datos.py](file:///home/sebastian_g/Documents/SEGUNDO_SEMESTRE_2026/Bases2/Lab/Proyectos/Proyectos/BD2_2S26_Proyectos_202300694/SegundoProyecto/Src/cargar_datos.py) con el parámetro `--clear`.
+Asegúrese de que sus sentencias utilicen `MERGE` en lugar de `CREATE` para garantizar la idempotencia de la operación. Si desea reiniciar la base de datos a un estado limpio antes de recargar los registros, ejecute el script con el parámetro `--clear`.
 
 ---
 
