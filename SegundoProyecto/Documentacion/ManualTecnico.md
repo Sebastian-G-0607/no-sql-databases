@@ -72,6 +72,36 @@ A continuación se presenta la descripción detallada de todas las entidades y a
 | `Platillo` | `precio` | `Float` | Obligatorio | Precio de lista base expresado en moneda estándar. |
 | `Platillo` | `descripcion` | `String` | Opcional | Resumen de los ingredientes y elaboración del platillo. |
 
+#### 3.1.1 Nodo Usuario (`:Usuario`)
+Representa a los comensales e integrantes de la red social de la plataforma. Es el nodo central para evaluar recomendaciones personalizadas, historial de visitas y conexiones de amistad.
+
+![Nodo Usuario en Neo4j Browser](img/nodo_usuario.png)
+*Figura: Visualización e inspección de atributos de un nodo Usuario en Neo4j Browser.*
+
+#### 3.1.2 Nodo Restaurante (`:Restaurante`)
+Representa a los establecimientos gastronómicos registrados. Permite asociar visitas, calificaciones de comensales, estilos culinarios y menús ofrecidos.
+
+![Nodo Restaurante en Neo4j Browser](img/nodo_restaurante.png)
+*Figura: Visualización e inspección de atributos de un nodo Restaurante en Neo4j Browser.*
+
+#### 3.1.3 Nodo TipoCocina (`:TipoCocina`)
+Categoriza gastronómicamente tanto a los restaurantes mediante la relación `PERTENECE_A` como a las preferencias subjetivas de los usuarios mediante la relación `LE_GUSTA`.
+
+![Nodo TipoCocina en Neo4j Browser](img/nodo_tipococina.png)
+*Figura: Visualización e inspección de atributos de un nodo TipoCocina en Neo4j Browser.*
+
+#### 3.1.4 Nodo Chef (`:Chef`)
+Identifica a los profesionales culinarios que laboran en los restaurantes y que crean platillos insignia dentro del sistema.
+
+![Nodo Chef en Neo4j Browser](img/nodo_chef.png)
+*Figura: Visualización e inspección de atributos de un nodo Chef en Neo4j Browser.*
+
+#### 3.1.5 Nodo Platillo (`:Platillo`)
+Representa cada una de las preparaciones gastronómicas que componen la carta de los restaurantes y que son elaboradas por los chefs.
+
+![Nodo Platillo en Neo4j Browser](img/nodo_platillo.png)
+*Figura: Visualización e inspección de atributos de un nodo Platillo en Neo4j Browser.*
+
 ### 3.2 Catálogo de Relaciones
 
 | Tipo de Relación | Origen $\rightarrow$ Destino | Propiedad | Tipo de Dato | Descripción |

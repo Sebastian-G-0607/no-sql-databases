@@ -66,6 +66,9 @@ http://localhost:7474
 
 En la pantalla de autenticación, seleccione el protocolo Bolt con la dirección `bolt://localhost:7687`, ingrese el usuario `neo4j` y proporcione la contraseña configurada. Al ingresar con éxito, observará la consola interactiva de Neo4j Browser lista para procesar instrucciones.
 
+![Interfaz de inicio y autenticación en Neo4j Browser](img/01_conexion_neo4j_browser.png)
+*Figura 1: Interfaz de inicio de sesión y consola interactiva de Neo4j Browser lista para ejecutar consultas.*
+
 ---
 
 ## 4. Carga y Poblado de Datos
@@ -158,6 +161,9 @@ RETURN TotalUsuarios, TotalRestaurantes, TotalChefs, TotalPlatillos, TotalTiposC
 
 Los resultados deben reflejar al menos 520 usuarios, 210 restaurantes, 110 chefs, 60 platillos y 18 tipos de cocina.
 
+![Verificación de carga masiva y conteo de entidades en Neo4j Browser](img/02_verificacion_carga_nodos.png)
+*Figura 2: Verificación de la carga masiva mediante consulta de conteo en Neo4j Browser.*
+
 ---
 
 ## 5. Ejecución de Consultas y Ejemplos Prácticos
@@ -194,6 +200,9 @@ LIMIT 10;
 | Trattoria Roma del Sol | 18 | 5.0 |
 | Trattoria Roma de la Plaza | 18 | 5.0 |
 | Trattoria Roma del Bosque | 18 | 5.0 |
+
+![Resultado de la Consulta 1 en Neo4j Browser](img/03_consulta1_recomendacion_social.png)
+*Figura 3: Ejecución y visualización tabular de resultados de la Consulta 1 (Recomendación Social de Restaurantes).*
 
 #### Valor para el Usuario y Negocio
 - **Para el Comensal**: Permite descubrir opciones gastronómicas respaldadas directamente por la experiencia positiva de su círculo de confianza (amigos directos e indirectos), reduciendo la incertidumbre y evitando depender de reseñas anónimas que frecuentemente están sesgadas o patrocinadas.
@@ -418,6 +427,9 @@ Para los parámetros predeterminados de la consulta (`pedro@gmail.com` y `maria@
 | :--- | :---: |
 | `["Victor Martinez", "Isabella Ortiz", "Gabriel Martinez", "Valeria Hernandez"]` | 3 |
 
+![Visualización del camino más corto en Neo4j Browser](img/04_consulta6_camino_corto.png)
+*Figura 4: Visualización del camino más corto (shortest path) entre usuarios en el visor interactivo de grafos de Neo4j Browser.*
+
 #### Valor para el Usuario y Negocio
 - **Para el Comensal**: Permite descubrir conexiones en común con otros usuarios de la comunidad, facilitando la coordinación de salidas grupales con amigos de amigos y permitiendo solicitar referencias directas a conocidos antes de visitar un establecimiento.
 - **Para la Plataforma**: Habilita funciones sociales avanzadas como invitaciones a cenas grupales, sistemas de recompensas por recomendaciones boca a boca y dinamización de comunidades gastronómicas locales.
@@ -455,6 +467,9 @@ LIMIT 10;
 | Trattoria Bella Italia del Sol | 4 | 30 |
 | Trattoria Bella Italia Real | 4 | 27 |
 | Trattoria Bella Italia Tradicional | 4 | 21 |
+
+![Visualización de restaurantes altamente conectados en Neo4j Browser](img/05_consulta7_restaurantes_conectados.png)
+*Figura 5: Resultados y conexiones de los restaurantes con mayor concurrencia operativa en Neo4j Browser.*
 
 #### Valor para el Usuario y Negocio
 - **Para el Comensal**: Identifica los centros neurálgicos de mayor variedad y respaldo profesional de la ciudad, siendo opciones seguras para ocasiones que requieren complacer gustos heterogéneos (reuniones familiares, eventos corporativos o comensales con restricciones dietarias).
